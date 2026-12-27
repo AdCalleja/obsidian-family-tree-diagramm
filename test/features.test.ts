@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildGraph, extractRelLinks, parseDate, RawNote } from "../src/model";
+import { buildGraph, extractRelLinks, guessGender, parseDate, RawNote } from "../src/model";
 import { computeLayout } from "../src/layout";
 import { Kinship } from "../src/kinship";
 import { findIssues } from "../src/check";
@@ -194,4 +194,45 @@ test("German kinship terms", () => {
 	assert.equal(l("Emma Baker", fromThomas), "Schwiegertochter");
 	assert.equal(l("Robert White", fromThomas), "Gegenschwiegervater");
 	assert.equal(l("Helen Clark", fromThomas), "Schwiegermutter");
+});
+
+test("Spanish kinship labels include ancestors, collateral relatives and in-laws", () => {
+	const es = new Kinship(g, "James Baker", "es");
+	for (const [id, expected] of [
+		["James Baker", "yo"], ["Thomas Baker", "padre"], ["Susan Baker", "madre"],
+		["Arthur Baker", "abuelo"], ["Helen Clark", "abuela"], ["Henry Baker", "bisabuelo"],
+		["Edward Baker", "tío abuelo"], ["Olivia Baker", "tía segunda"], ["Peter Cole", "primo segundo"],
+		["Ellen Baker", "tía"], ["Oscar Kim", "esposo de la tía"], ["Mary Baker", "hermana"],
+		["Emma Baker", "esposa"], ["Robert White", "suegro"],
+		["Rose's child", "medio hermano/media hermana ?"],
+	]) assert.equal(label(es, id), expected, id);
+	assert.equal(label(new Kinship(g, "Olivia Baker", "es"), "James Baker"), "sobrino segundo");
+	assert.equal(label(new Kinship(g, "Edward Baker", "es"), "James Baker"), "sobrino nieto");
+	assert.equal(label(new Kinship(g, "Emma Baker", "es"), "Mary Baker"), "cuñada");
+	assert.equal(label(new Kinship(g, "Thomas Baker", "es"), "Emma Baker"), "nuera");
+	assert.equal(label(new Kinship(g, "Thomas Baker", "es"), "Robert White"), "consuegro");
+});
+
+test("Spanish note values recognize approximate dates, uncertainty and gender", () => {
+	for (const text of ["hacia 1895", "alrededor de 1895", "aproximadamente 1895", "aprox. 1895"]) {
+		assert.equal(parseDate(text)!.label, "~1895", text);
+	}
+	assert.equal(parseDate("antes de 1941")!.label, "<1941");
+	assert.equal(parseDate("después de 1945")!.label, ">1945");
+	assert.equal(parseDate("años 1890")!.label, "años 1890");
+	assert.equal(parseDate("década de 1890")!.year, 1895);
+	for (const text of ["quizás [[Persona]]", "tal vez [[Persona]]", "posiblemente [[Persona]]", "probablemente [[Persona]]"]) {
+		assert.deepEqual(extractRelLinks(text), [{ link: "Persona", uncertain: true }], text);
+	}
+	assert.equal(guessGender("hombre", "Alex"), "m");
+	assert.equal(guessGender("masculino", "Alex"), "m");
+	assert.equal(guessGender("mujer", "Alex"), "f");
+	assert.equal(guessGender("femenino", "Alex"), "f");
+	assert.equal(guessGender("m", "Alex"), "m", "existing m/f convention remains unchanged");
+});
+
+test("Spanish uncertainty words also make dates approximate", () => {
+	for (const value of ["quizá 1931", "quizás 1931", "tal vez 1931", "posiblemente 1931", "probablemente 1931"]) {
+		assert.equal(parseDate(value)!.label, "~1931", value);
+	}
 });

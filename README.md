@@ -81,11 +81,13 @@ Two people who share a child but aren't `married_to` each other are joined by a 
 
 ## Languages
 
-The plugin speaks **English, German and Russian**: menus, settings, messages, the data check and the built-in historical events. It follows Obsidian's own language (Settings → General → Language) and falls back to English for other languages. To choose another, use Settings → Family Tree Diagram → Language. Command names switch after Obsidian restarts.
+The plugin speaks **English, German, Russian and Spanish**: menus, settings, messages, the data check and the built-in historical events. It follows Obsidian's own language (Settings → General → Language) and falls back to English for other languages. To choose another, use Settings → Family Tree Diagram → Language. Command names switch after Obsidian restarts.
 
-Relationship labels have their own language setting, so a German interface can show Russian kinship terms and vice versa.
+Relationship labels have their own language setting, so a German interface can show Russian kinship terms and vice versa. Spanish labels include padre, madre, bisabuelo, tía segunda, primo segundo, suegro, cuñada and consuegro.
 
-Notes can be written in any of the three languages. Approximate dates (`около 1895`, `um 1895`, `about 1895`, `1890-е`, `1890er`, `1890s`, `до/vor/before 1945`), uncertainty words (`возможно`, `vermutlich`, `maybe`, `?`) and gender values (`м/ж`, `m/w`, `m/f`) are understood in all of them.
+Place descriptions also recognize Spanish `desconocido` / `desconocida` and `cerca de [[Madrid]]` (an uncertain location).
+
+Notes can be written in any of the four languages. Approximate dates (`около 1895`, `um 1895`, `about 1895`, `hacia 1895`, `1890-е`, `1890er`, `1890s`, `до/vor/before/antes de 1945`), uncertainty words (`возможно`, `vermutlich`, `maybe`, `quizás`, `?`) and gender values (`м/ж`, `m/w`, `m/f`, `hombre/mujer`) are understood in all of them.
 
 ## Relationship labels
 

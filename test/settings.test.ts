@@ -171,3 +171,20 @@ test("interface language: automatic follows Obsidian, a choice overrides it, eve
 	setObsidianLanguage("en");
 	setLanguage("auto");
 });
+
+test("Spanish is selectable for both the interface and relationship labels", async () => {
+	setApiVersionOk(false);
+	const { tab, plugin } = setup();
+	try {
+		const language = items(tab).find((d) => "control" in d && d.control?.key === "language")!;
+		assert.ok("control" in language && language.control?.type === "dropdown" && language.control.options.es === "Español");
+		await tab.setControlValue("language", "es");
+		await tab.setControlValue("labelLanguage", "es");
+		assert.equal(plugin.settings.language, "es");
+		assert.equal(plugin.settings.labelLanguage, "es");
+		assert.ok(rendered.some((r) => r.heading && r.name === "Idioma"));
+	} finally {
+		setObsidianLanguage("en");
+		setLanguage("auto");
+	}
+});

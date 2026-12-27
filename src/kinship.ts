@@ -476,4 +476,86 @@ const DE: Terms = {
 	},
 };
 
-const TERMS: Record<Lang, Terms> = { en: EN, ru: RU, de: DE };
+// Spanish. Keep full masculine/feminine forms when gender is unknown.
+const ES_NOUNS: Record<NounKey, [string, string, string]> = {
+	parent: ["padre", "madre", "padre/madre"],
+	child: ["hijo", "hija", "hijo/hija"],
+	grandparent: ["abuelo", "abuela", "abuelo/abuela"],
+	grandchild: ["nieto", "nieta", "nieto/nieta"],
+	sibling: ["hermano", "hermana", "hermano/hermana"],
+	uncle: ["tío", "tía", "tío/tía"],
+	nephew: ["sobrino", "sobrina", "sobrino/sobrina"],
+	spouse: ["esposo", "esposa", "cónyuge"],
+	stepParent: ["padrastro", "madrastra", "padrastro/madrastra"],
+	stepChild: ["hijastro", "hijastra", "hijastro/hijastra"],
+	childInLaw: ["yerno", "nuera", "yerno/nuera"],
+	siblingInLaw: ["cuñado", "cuñada", "cuñado/cuñada"],
+	wifesParent: ["suegro", "suegra", "suegro/suegra"],
+	husbandsParent: ["suegro", "suegra", "suegro/suegra"],
+	wifesSibling: ["cuñado", "cuñada", "cuñado/cuñada"],
+	husbandsSibling: ["cuñado", "cuñada", "cuñado/cuñada"],
+	wifesSistersHusband: ["concuñado", "concuñada", "concuñado/concuñada"],
+	coParentInLaw: ["consuegro", "consuegra", "consuegro/consuegra"],
+	inLaw: ["pariente por afinidad", "pariente por afinidad", "pariente por afinidad"],
+};
+const esNoun = (key: NounKey, gender: Gender) => ES_NOUNS[key][gender === "m" ? 0 : gender === "f" ? 1 : 2];
+const esGendered = (gender: Gender, render: (g: "m" | "f") => string) => gender ? render(gender) : `${render("m")}/${render("f")}`;
+const ES_ORDINAL = ["", "primer", "segundo", "tercero", "cuarto", "quinto", "sexto", "séptimo", "octavo"];
+const esDegree = (degree: number, gender: "m" | "f") => {
+	const word = ES_ORDINAL[degree];
+	return word ? (gender === "f" ? word.replace(/o$/, "a") : word) : `${degree}.${gender === "f" ? "ª" : "º"}`;
+};
+
+function esLineage(generations: number, ancestor: boolean, gender: Gender): string {
+	if (generations === 1) return esNoun(ancestor ? "parent" : "child", gender);
+	if (generations === 2) return esNoun(ancestor ? "grandparent" : "grandchild", gender);
+	if (generations > 4) return `${ancestor ? "ascendiente" : "descendiente"} (${generations} generaciones)`;
+	return esGendered(gender, (g) => {
+		const stem = ancestor ? (generations === 3 ? "bisabuel" : "tatarabuel") : (generations === 3 ? "bisniet" : "tataraniet");
+		return stem + (g === "m" ? "o" : "a");
+	});
+}
+
+function esBlood(b: Blood, gender: Gender): string {
+	const { up, down } = b;
+	if (up === 0) return esLineage(down, false, gender);
+	if (down === 0) return esLineage(up, true, gender);
+	if (up === 1 && down === 1) {
+		return b.halfVia ? esGendered(gender, (g) => `${g === "m" ? "medio" : "media"} ${esNoun("sibling", g)}`) : esNoun("sibling", gender);
+	}
+	if (up === down) {
+		const degree = up - 1;
+		return esGendered(gender, (g) => `${g === "m" ? "primo" : "prima"} ${degree === 1 ? (g === "m" ? "hermano" : "hermana") : esDegree(degree, g)}`);
+	}
+	const distance = Math.abs(up - down);
+	const degree = Math.min(up, down);
+	const older = up > down;
+	return esGendered(gender, (g) => {
+		let term = esNoun(older ? "uncle" : "nephew", g);
+		if (distance > 1) term += ` ${esLineage(distance, older, g)}`;
+		if (degree > 1) term += ` ${esDegree(degree, g)}`;
+		return term;
+	});
+}
+
+const esOf = (label: string, gender: Gender) => `${gender === "m" ? "del" : gender === "f" ? "de la" : "de"} ${label}`;
+const ES: Terms = {
+	me: "yo",
+	noun: esNoun,
+	blood: (b, gender) => esBlood(b, gender),
+	spouseOfRelative(r, relGender, gender) {
+		if (r.up === 1 && r.down === 0) return esNoun("stepParent", gender);
+		if (r.up === 0 && r.down === 1) return esNoun("childInLaw", gender);
+		if (r.up === 1 && r.down === 1) return esNoun("siblingInLaw", gender);
+		return `${esNoun("spouse", gender)} ${esOf(esBlood(r, relGender), relGender)}`;
+	},
+	relativeOfSpouse(r, gender, spouseGender) {
+		if (r.up === 1 && r.down === 0) return esNoun("wifesParent", gender);
+		if (r.up === 1 && r.down === 1) return esNoun("wifesSibling", gender);
+		if (r.up === 0 && r.down === 1) return esNoun("stepChild", gender);
+		const spouse = spouseGender ? esOf(esNoun("spouse", spouseGender), spouseGender) : "de su cónyuge";
+		return `${esBlood(r, gender)} ${spouse}`;
+	},
+};
+
+const TERMS: Record<Lang, Terms> = { en: EN, ru: RU, de: DE, es: ES };

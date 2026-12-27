@@ -90,3 +90,15 @@ test("a place remembers every name it is mentioned by, and old coordinates under
 	assert.deepEqual([...place.mentions].sort(), ["Kaliningrad", "Königsberg"]);
 	assert.deepEqual(place.coords, [54.71, 20.51]);
 });
+
+test("Spanish place descriptions recognize unknown and nearby places", () => {
+	for (const value of ["Desconocido", "desconocida", "desconocido/a", "no se sabe", "sin datos"]) {
+		assert.deepEqual(parsePlaces(value), [], value);
+	}
+	for (const value of ["cerca de [[Madrid]]", "junto a [[Madrid]]", "en las proximidades de [[Madrid]]", "alrededor de [[Madrid]]"]) {
+		assert.deepEqual(parsePlaces(value), [{ name: "Madrid", isLink: true, uncertain: true }], value);
+	}
+	assert.deepEqual(parsePlaces("quizás cerca de [[Madrid]]"), [{ name: "Madrid", isLink: true, uncertain: true }]);
+	assert.deepEqual(parsePlaces("Madrid"), [{ name: "Madrid", isLink: false, uncertain: false }]);
+	assert.deepEqual(parsePlaces("[[Cerca de Madrid]]"), [{ name: "Cerca de Madrid", isLink: true, uncertain: false }]);
+});
