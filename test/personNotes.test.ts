@@ -6,6 +6,7 @@ import { DEFAULT_FIELDS, FamilyGraph, Person } from "../src/model";
 import { DEFAULT_SETTINGS } from "../src/settings";
 import { renderPersonTemplate } from "../src/personTemplate";
 import { createPersonNote } from "../src/personNotes";
+import { setLanguage } from "../src/i18n";
 
 const person: Person = { id: "ghost:Jane Smith", fullName: "Jane Smith", name: "Jane Smith", linktext: "Jane Smith", ghost: true, gender: undefined };
 const settings = () => ({ ...DEFAULT_SETTINGS, fields: { ...DEFAULT_FIELDS } });
@@ -200,4 +201,32 @@ test("an existing destination is never overwritten", async () => {
 	const result = await createPersonNote(app as unknown as App, person, family(), { ...settings(), newPersonFolder: "People/{{name}}" });
 	assert.deepEqual(result, { status: "exists", path: file.path });
 	assert.equal(file.content, "Existing research");
+});
+
+test("Spanish creation combines custom properties, localized relationships and folder patterns", async () => {
+	setLanguage("es");
+	try {
+		const app = mockApp("Inbox");
+		const template = new TFile("plantillas/persona.md");
+		template.content = '---\nhijo_de: "[[Otro progenitor]]"\nocupacion: Docente\n---\n# {{title}}\n\n## Fuentes\n';
+		app.files.set(template.path, template);
+		const fields = { ...DEFAULT_FIELDS, childOf: "hijo_de", parentOf: "padre_de", marriedTo: "pareja_de", siblings: "hermanos" };
+		const s = { ...settings(), language: "es" as const, fields, newPersonTemplate: "plantillas/persona", newPersonFolder: "Familia/{{fullName}}" };
+		const result = await createPersonNote(app as unknown as App, person, family(), s);
+		assert.equal(result.status, "created");
+		const file = app.files.get("Familia/Jane Smith/Jane Smith.md") as TFile;
+		const fm = properties(file.content);
+		assert.deepEqual(fm.hijo_de, ["[[Otro progenitor]]", "[[Parent]]"]);
+		assert.deepEqual(fm.padre_de, ["[[Child]] ?"]);
+		assert.deepEqual(fm.pareja_de, ["[[Spouse]]"]);
+		assert.deepEqual(fm.hermanos, ["[[Sibling]] ?"]);
+		assert.equal(fm.ocupacion, "Docente");
+		assert.ok(file.content.endsWith("# Jane Smith\n\n## Fuentes\n"));
+		const defaults = mockApp("Inbox");
+		await createPersonNote(defaults as unknown as App, person, family(), { ...s, newPersonTemplate: "" });
+		const defaultFile = defaults.files.get("Familia/Jane Smith/Jane Smith.md") as TFile;
+		assert.ok(defaultFile.content.includes("## Biografía"));
+	} finally {
+		setLanguage("en");
+	}
 });

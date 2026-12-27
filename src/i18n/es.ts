@@ -31,6 +31,11 @@ const es: Strings = {
 		relativeTo: (name) => `Ahora se muestran los parentescos con ${name}`,
 		exists: (path) => `${path} ya existe`,
 		created: (name) => `Se ha creado la nota de ${name}`,
+		templateError: (path, reason) => `No se ha podido usar la plantilla ${path}: ${reason} No se ha creado ninguna nota de persona.`,
+		templateMissing: "No se ha encontrado ninguna nota en esta ruta de la bóveda (con o sin .md). Selecciona una plantilla existente en los ajustes.",
+		templateNotMarkdown: "La plantilla seleccionada debe ser una nota Markdown.",
+		templateReadError: "No se ha podido leer la nota de la plantilla.",
+		templateInvalid: "No se han podido procesar las propiedades YAML de la plantilla. Revisa su bloque de propiedades.",
 		moved: (moved, left) =>
 			`Se han trasladado a notas las coordenadas de ${n(moved, "# lugar", "# lugares")}.` +
 			(left ? ` ${n(left, "# lugar guardado no aparece", "# lugares guardados no aparecen")} en ninguna nota de persona y ${left === 1 ? "permanece" : "permanecen"} en los datos del complemento.` : ""),
@@ -175,7 +180,9 @@ const es: Strings = {
 		depth: "Número de generaciones en la vista centrada",
 		depthDesc: "Generaciones anteriores y posteriores que se muestran en la vista centrada.",
 		personFolder: "Carpeta para personas nuevas",
-		personFolderDesc: "Dónde se crean las notas al hacer clic en una persona que aún no tiene nota. Vacío = ubicación predeterminada de Obsidian para notas nuevas.",
+		personTemplate: "Plantilla para personas nuevas",
+		personTemplateDesc: "Busca una plantilla Markdown en tu bóveda o introduce su ruta (.md es opcional). Conserva tus propiedades y añade los parentescos conocidos. Opcional: {{title}} inserta el nombre de la persona. Vacío = plantilla integrada.",
+		personFolderDesc: "Carpeta de la bóveda para notas de personas nuevas. Ejemplo: Familia/{{fullName}} crea Familia/Jane Smith/Jane Smith.md. Conserva los apellidos entre paréntesis y elimina los caracteres no válidos para nombres de archivo. También admite {{name}}. Vacío = ubicación predeterminada de Obsidian para notas nuevas.",
 	},
 	defaultEvents: [
 		"1914-1918 Primera Guerra Mundial",

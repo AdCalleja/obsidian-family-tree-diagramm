@@ -188,3 +188,24 @@ test("Spanish is selectable for both the interface and relationship labels", asy
 		setLanguage("auto");
 	}
 });
+
+test("Spanish template settings expose note search and save the folder pattern", async () => {
+	setApiVersionOk(false);
+	const { tab, plugin } = setup();
+	try {
+		await tab.setControlValue("language", "es");
+		const template = items(tab).find((d) => "control" in d && d.control?.key === "newPersonTemplate")!;
+		assert.equal(template.name, "Plantilla para personas nuevas");
+		assert.ok("control" in template && template.control?.type === "file");
+		const folderRow = rendered.find((row) => row.name === "Carpeta para personas nuevas")!;
+		const templateRow = rendered.find((row) => row.name === "Plantilla para personas nuevas")!;
+		folderRow.onChange!("Familia/{{fullName}}");
+		templateRow.onChange!("plantillas/persona");
+		assert.equal(plugin.settings.newPersonFolder, "Familia/{{fullName}}");
+		assert.equal(plugin.settings.newPersonTemplate, "plantillas/persona");
+		assert.ok(t().notices.templateError("plantillas/persona", t().notices.templateMissing).includes("plantillas/persona"));
+	} finally {
+		setObsidianLanguage("en");
+		setLanguage("auto");
+	}
+});
