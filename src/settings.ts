@@ -173,7 +173,7 @@ export class FamilyTreeSettingTab extends PluginSettingTab {
 		} else if (key === "tag") s.tag = text.replace(/^#/, "").trim();
 		else if (key === "typeValue" || key === "photoField" || key === "newPersonFolder" || key === "placeFolder" || key === "me") s[key] = text;
 		else if (key === "language" || key === "labelLanguage") {
-			s[key] = value === "en" || value === "de" || value === "ru" ? value : "auto";
+			s[key] = value === "en" || value === "de" || value === "ru" || value === "es" ? value : "auto";
 			if (key === "language") {
 				await this.plugin.saveSettings();
 				this.plugin.applyLanguage();

@@ -168,7 +168,7 @@ function add(rel: Relation, key: string, value: string) {
 
 export const WIKILINK = /\[\[([^\]|#^]+)(?:[#^][^\]|]*)?(?:\|[^\]]*)?\]\]/g;
 const MDLINK = /\[[^\]]*\]\(([^)]+)\)/g;
-export const UNCERTAIN = /\?|возможно|предположительно|вероятно|наверное|не точно|неточно|maybe|possibly|probably|perhaps|unconfirmed|uncertain|vielleicht|vermutlich|wahrscheinlich|möglicherweise|unsicher|unbestätigt/i;
+export const UNCERTAIN = /\?|возможно|предположительно|вероятно|наверное|не точно|неточно|maybe|possibly|probably|perhaps|unconfirmed|uncertain|vielleicht|vermutlich|wahrscheinlich|möglicherweise|unsicher|unbestätigt|quiz[aá]s?|tal vez|posiblemente|probablemente|sin confirmar|incierto/i;
 
 export interface RelLink {
 	link: string;
@@ -247,8 +247,8 @@ export function parseName(fullName: string): { name: string; altNames?: string }
 export function guessGender(value: unknown, name: string): Gender {
 	if (typeof value === "string") {
 		const v = value.trim().toLowerCase();
-		if (["m", "male", "man", "м", "муж", "мужской", "мужчина", "männlich", "mann"].includes(v)) return "m";
-		if (["f", "female", "woman", "ж", "жен", "женский", "женщина", "w", "weiblich", "frau"].includes(v)) return "f";
+		if (["m", "male", "man", "м", "муж", "мужской", "мужчина", "männlich", "mann", "hombre", "masculino"].includes(v)) return "m";
+		if (["f", "female", "woman", "ж", "жен", "женский", "женщина", "w", "weiblich", "frau", "mujer", "femenino"].includes(v)) return "f";
 	}
 	// Russian / Ukrainian patronymic: "Петрович" / "Ивановна"
 	const words = name.split(/\s+/);
@@ -268,10 +268,10 @@ export function formatDate(value: unknown): string | undefined {
 	return undefined;
 }
 
-const APPROX = /около|ок\.|примерно|приблизительно|~|≈|circa|\bca\.|\bc\.|about|\babt\b|approx|\?|предположительно|возможно|вероятно|(?:^|[\s(])um(?=\s)|etwa|ungefähr|zirka|vermutlich|wahrscheinlich/i;
+const APPROX = /около|ок\.|примерно|приблизительно|~|≈|circa|\bca\.|\bc\.|about|\babt\b|approx|\?|предположительно|возможно|вероятно|(?:^|[\s(])um(?=\s)|etwa|ungefähr|zirka|vermutlich|wahrscheinlich|\bhacia\b|\balrededor de\b|\baproximadamente\b|\baprox\.?|quiz[aá]s?|\btal vez\b|\bposiblemente\b|\bprobablemente\b/i;
 // \b is ASCII-only in JS, so Cyrillic words are delimited by hand
-const BEFORE = /(?:^|[\s(])до(?=[\s\d])|не позднее|before|\bbef\b|(?:^|[\s(])vor(?=[\s\d])|spätestens|</i;
-const AFTER = /после|не ранее|after|\baft\b|(?:^|[\s(])nach(?=[\s\d])|frühestens|>/i;
+const BEFORE = /(?:^|[\s(])до(?=[\s\d])|не позднее|before|\bbef\b|(?:^|[\s(])vor(?=[\s\d])|spätestens|\bantes de\b|</i;
+const AFTER = /после|не ранее|after|\baft\b|(?:^|[\s(])nach(?=[\s\d])|frühestens|\bdespu[eé]s de\b|>/i;
 
 export function parseDate(value?: string): DateInfo | undefined {
 	if (!value) return undefined;
@@ -285,6 +285,11 @@ export function parseDate(value?: string): DateInfo | undefined {
 		const suffix = decade[2].toLowerCase();
 		const label = /[а-я]/.test(suffix) ? `${y}-е` : suffix === "er" ? `${y}er` : `${y}s`;
 		return { text, year: y + 5, approx: true, label };
+	}
+	const spanishDecade = text.match(/\b(?:años|década de(?: los)?)\s+(\d{3}0)(?!\d)/i);
+	if (spanishDecade) {
+		const year = Number(spanishDecade[1]);
+		return { text, year: year + 5, approx: true, label: `años ${year}` };
 	}
 	if (!years.length) return { text, approx: true };
 	const year = years[0];

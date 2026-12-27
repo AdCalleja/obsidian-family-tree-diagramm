@@ -1,15 +1,16 @@
 import { getLanguage } from "obsidian";
 import de from "./de";
 import en from "./en";
+import es from "./es";
 import ru from "./ru";
 
-export type Lang = "en" | "de" | "ru";
+export type Lang = "en" | "de" | "ru" | "es";
 /** A language setting: a fixed language, or "auto" to follow Obsidian's interface language */
 export type LangSetting = "auto" | Lang;
 export type Strings = typeof en;
 
-export const LANGUAGES: Record<Lang, string> = { en: "English", de: "Deutsch", ru: "Русский" };
-const DICTIONARIES: Record<Lang, Strings> = { en, de, ru };
+export const LANGUAGES: Record<Lang, string> = { en: "English", de: "Deutsch", ru: "Русский", es: "Español" };
+const DICTIONARIES: Record<Lang, Strings> = { en, de, ru, es };
 
 let current: Lang = "en";
 
@@ -19,6 +20,7 @@ export function resolveLang(setting: LangSetting | undefined): Lang {
 	const code = getLanguage().toLowerCase();
 	if (code.startsWith("de")) return "de";
 	if (code.startsWith("ru")) return "ru";
+	if (code.startsWith("es")) return "es";
 	return "en";
 }
 
